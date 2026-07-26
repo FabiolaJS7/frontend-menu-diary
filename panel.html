@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de restaurantes</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Panel de restaurantes</h1>
+    <button class="btn-secondary" id="btn-logout">Cerrar sesión</button>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <span id="contador" class="hint"></span>
+      <button class="btn-primary" style="width:auto;margin-top:0;" id="btn-nuevo">+ Nuevo restaurante</button>
+    </div>
+
+    <div id="zona-tabla">
+      <p class="hint">Cargando restaurantes…</p>
+    </div>
+  </main>
+
+  <!-- Modal crear/editar -->
+  <div class="overlay oculto" id="overlay">
+    <div class="modal">
+      <h2 id="modal-titulo">Nuevo restaurante</h2>
+      <p class="subtitulo">Los campos marcados son los que ve el cliente en el mapa de la webapp.</p>
+
+      <form id="form-restaurante">
+        <input type="hidden" id="f-restaurante-id">
+
+        <label for="f-nombre">Nombre</label>
+        <input type="text" id="f-nombre" required>
+
+        <label for="f-direccion">Dirección</label>
+        <input type="text" id="f-direccion" placeholder="Ej. Av. Ejemplo 123, Lima" required>
+        <button type="button" class="btn-secondary" id="btn-buscar-direccion" style="margin-top:8px;">
+          Buscar en el mapa
+        </button>
+        <p class="hint" id="hint-geocoding"></p>
+
+        <label>Ubicación exacta (ajusta el punto si hace falta)</label>
+        <div id="mapa"></div>
+        <p class="hint">Lat: <span id="txt-lat">—</span> · Lng: <span id="txt-lng">—</span></p>
+
+        <div class="fila-doble">
+          
+          <div>
+            <label for="f-categoria">Categoría</label>
+            <input type="text" id="f-categoria" placeholder="Menú Criollo">
+          </div>
+        </div>
+
+        <div class="fila-doble">
+          
+          <div>
+            <label for="f-horario_open">Horario de apertura</label>
+            <input type="text" id="f-horario_open" placeholder="12:00">
+          </div>
+          <div>
+            <label for="f-horario_close">Horario de cierre</label>
+            <input type="text" id="f-horario_close" placeholder="23:00">
+          </div>
+        </div>
+
+        <div class="fila-doble">
+          
+          <div>
+            <label for="f-phone_pay">Número para yape/plin</label>
+            <input type="text" id="f-phone_pay" placeholder="949197691">
+          </div>
+          <div>
+            <label for="f-phone_pay_name">Nombre asociado al yape/plin</label>
+            <input type="text" id="f-phone_pay_name" placeholder="Mónica García S.">
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="f-activo" checked>
+          <label for="f-activo">Activo (visible para clientes en el mapa)</label>
+        </div>
+
+        <p class="error-msg" id="error-form" style="display:none;"></p>
+
+        <div class="acciones-modal">
+          <button type="button" class="btn-secondary" id="btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn-primary" id="btn-guardar" style="margin-top:0;">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

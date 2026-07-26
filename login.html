@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar — Panel de restaurantes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" id="form-login">
+      <h1>Panel de restaurantes</h1>
+      <p>Ingresa para administrar el mapa y los menús.</p>
+
+      <label for="usuario">Usuario</label>
+      <input type="text" id="usuario" autocomplete="username" required>
+
+      <label for="clave">Contraseña</label>
+      <input type="password" id="clave" autocomplete="current-password" required>
+
+      <button type="submit" class="btn-primary" id="btn-login">Ingresar</button>
+      <p class="error-msg" id="error-login" style="display:none;"></p>
+    </form>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const form = document.getElementById('form-login');
+    const btn = document.getElementById('btn-login');
+    const errorMsg = document.getElementById('error-login');
+
+    // Si ya hay una sesión vigente, salta directo al panel.
+    const tokenGuardado = sessionStorage.getItem('admin_token');
+    const expiraGuardado = sessionStorage.getItem('admin_expira');
+    if (tokenGuardado && expiraGuardado && new Date(expiraGuardado) > new Date()) {
+      window.location.href = 'panel.html';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Ingresando…';
+
+      try {
+        const res = await fetch(LOGIN_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            usuario: document.getElementById('usuario').value.trim(),
+            clave: document.getElementById('clave').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          throw new Error(data.error || 'Usuario o contraseña incorrectos');
+        }
+        // Sesión vigente por 8 horas (debe coincidir con lo que define el workflow).
+        const expira = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
+        sessionStorage.setItem('admin_token', data.token);
+        sessionStorage.setItem('admin_expira', expira);
+        window.location.href = 'panel.html';
+      } catch (err) {
+        errorMsg.textContent = err.message || 'No pudimos validar tus datos, intenta de nuevo.';
+        errorMsg.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar';
+      }
+    });
+  </script>
+</body>
+</html>
